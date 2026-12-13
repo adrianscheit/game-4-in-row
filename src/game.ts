@@ -24,6 +24,16 @@ export class Game {
   }
 
   playHumanMove(column: number): Game.TurnResult {
+    const humanTurn = this.playHumanMoveOnly(column);
+    if (humanTurn.kind !== 'played' || humanTurn.outcome !== null) {
+      return humanTurn;
+    }
+
+    const computerColumn = this.playComputerMove();
+    return { kind: 'played', computerColumn, outcome: this.finalOutcome };
+  }
+
+  playHumanMoveOnly(column: number): Game.TurnResult {
     if (this.finalOutcome !== null) {
       return { kind: 'game-over', outcome: this.finalOutcome };
     }
@@ -36,11 +46,10 @@ export class Game {
       return { kind: 'played', computerColumn: null, outcome: this.finalOutcome };
     }
 
-    const computerColumn = this.playComputerMove();
-    return { kind: 'played', computerColumn, outcome: this.finalOutcome };
+    return { kind: 'played', computerColumn: null, outcome: null };
   }
 
-  private playComputerMove(): number | null {
+  playComputerMove(): number | null {
     const column = Minimax.findComputerMove(this.board, this.searchDepth);
     if (column === -1) {
       this.updateOutcome();

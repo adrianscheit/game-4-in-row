@@ -41,6 +41,7 @@ searchDepthInput.step = '1';
 searchDepthInput.required = true;
 
 let game: Game | null = null;
+let isComputerThinking = false;
 
 function render(board: Board): void {
   boardElement.replaceChildren();
@@ -84,6 +85,8 @@ function showResult(
 
 function startGame(starter: Board.Player, selectedDepth: number): void {
   game = new Game(starter, selectedDepth);
+  isComputerThinking = false;
+  boardElement.removeAttribute('aria-busy');
   resultBanner.hidden = true;
   resultBanner.className = 'result-banner';
 
@@ -98,14 +101,13 @@ function askWhoStarts(): void {
 }
 
 boardElement.addEventListener('click', (event: MouseEvent) => {
-  if (!game || game.isOver || !(event.target instanceof Element)) return;
+  if (!game || game.isOver || isComputerThinking || !(event.target instanceof Element)) return;
 
   const cell = event.target.closest<HTMLButtonElement>('.cell');
   if (!cell) return;
 
   const column = Number(cell.dataset.column);
-  statusElement.textContent = 'Computer is thinking…';
-  const turn = game.playHumanMove(column);
+  const turn = game.playHumanMoveOnly(column);
   if (turn.kind === 'invalid-move') {
     statusElement.textContent = 'That column is full.';
     return;
@@ -113,8 +115,28 @@ boardElement.addEventListener('click', (event: MouseEvent) => {
   if (turn.kind === 'game-over') return;
 
   render(game.board);
-  if (turn.outcome !== null) showOutcome(turn.outcome);
-  else statusElement.textContent = 'Your turn';
+  if (turn.outcome !== null) {
+    showOutcome(turn.outcome);
+    return;
+  }
+
+  statusElement.textContent = 'Computer is thinking…';
+  isComputerThinking = true;
+  boardElement.setAttribute('aria-busy', 'true');
+
+  requestAnimationFrame(() => {
+    window.setTimeout(() => {
+      if (!game) return;
+
+      game.playComputerMove();
+      isComputerThinking = false;
+      boardElement.removeAttribute('aria-busy');
+      render(game.board);
+
+      if (game.outcome !== null) showOutcome(game.outcome);
+      else statusElement.textContent = 'Your turn';
+    }, 0);
+  });
 });
 
 starterDialog.addEventListener('cancel', (event: Event) => {
