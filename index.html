@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Four in a Row</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game">
+      <h1>Four in a Row</h1>
+      <p id="status" aria-live="polite">Choose who starts</p>
+      <section id="result-banner" class="result-banner" role="alert" aria-labelledby="result-title" hidden>
+        <span id="result-icon" class="result-icon" aria-hidden="true">🎉</span>
+        <div>
+          <h2 id="result-title">Game over</h2>
+          <p id="result-message"></p>
+        </div>
+      </section>
+      <div id="board" class="board" aria-label="Game board"></div>
+      <button id="new-game" type="button">New game</button>
+    </main>
+    <dialog id="starter-dialog" aria-labelledby="starter-title">
+      <form method="dialog">
+        <h2 id="starter-title">Who should start?</h2>
+        <label class="depth-setting" for="search-depth">
+          <span>Computer search depth</span>
+          <input
+            id="search-depth"
+            type="number"
+          />
+        </label>
+        <div class="starter-options">
+          <button type="submit" value="human">Human</button>
+          <button type="submit" value="computer">Computer</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="browser.js"></script>
+  </body>
+</html>

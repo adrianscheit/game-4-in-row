@@ -1,0 +1,133 @@
+import { Board } from './board.ts';
+import { Game } from './game.ts';
+import { Minimax } from './minimax.ts';
+
+const boardElementCandidate = document.querySelector<HTMLDivElement>('#board');
+const statusElementCandidate = document.querySelector<HTMLParagraphElement>('#status');
+const newGameButtonCandidate = document.querySelector<HTMLButtonElement>('#new-game');
+const starterDialogCandidate = document.querySelector<HTMLDialogElement>('#starter-dialog');
+const searchDepthInputCandidate = document.querySelector<HTMLInputElement>('#search-depth');
+const resultBannerCandidate = document.querySelector<HTMLElement>('#result-banner');
+const resultIconCandidate = document.querySelector<HTMLSpanElement>('#result-icon');
+const resultTitleCandidate = document.querySelector<HTMLHeadingElement>('#result-title');
+const resultMessageCandidate = document.querySelector<HTMLParagraphElement>('#result-message');
+
+if (
+  !boardElementCandidate ||
+  !statusElementCandidate ||
+  !newGameButtonCandidate ||
+  !starterDialogCandidate ||
+  !searchDepthInputCandidate ||
+  !resultBannerCandidate ||
+  !resultIconCandidate ||
+  !resultTitleCandidate ||
+  !resultMessageCandidate
+) {
+  throw new Error('Game UI elements are missing from the page.');
+}
+
+const boardElement: HTMLDivElement = boardElementCandidate;
+const statusElement: HTMLParagraphElement = statusElementCandidate;
+const newGameButton: HTMLButtonElement = newGameButtonCandidate;
+const starterDialog: HTMLDialogElement = starterDialogCandidate;
+const searchDepthInput: HTMLInputElement = searchDepthInputCandidate;
+const resultBanner: HTMLElement = resultBannerCandidate;
+const resultIcon: HTMLSpanElement = resultIconCandidate;
+const resultTitle: HTMLHeadingElement = resultTitleCandidate;
+const resultMessage: HTMLParagraphElement = resultMessageCandidate;
+searchDepthInput.min = String(Minimax.MIN_SEARCH_DEPTH);
+searchDepthInput.max = String(Minimax.MAX_SEARCH_DEPTH);
+searchDepthInput.step = '1';
+searchDepthInput.required = true;
+
+let game: Game | null = null;
+
+function render(board: Board): void {
+  boardElement.replaceChildren();
+
+  for (let rowIndex = 0; rowIndex < Board.ROWS; rowIndex += 1) {
+    for (let columnIndex = 0; columnIndex < Board.COLUMNS; columnIndex += 1) {
+      const player = board.getCell(rowIndex, columnIndex);
+      const cell = document.createElement('button');
+      cell.className = `cell ${player === Board.Player.HUMAN ? 'human' : player === Board.Player.COMPUTER ? 'computer' : ''}`;
+      cell.type = 'button';
+      cell.dataset.column = String(columnIndex);
+      cell.setAttribute('aria-label', `Column ${columnIndex + 1}, row ${rowIndex + 1}`);
+      boardElement.append(cell);
+    }
+  }
+}
+
+function showOutcome(outcome: Game.Outcome): void {
+  if (outcome === Board.Player.HUMAN) {
+    showResult('You win!', '🎉', 'Four in a row. Nicely played.', 'win');
+  } else if (outcome === Board.Player.COMPUTER) {
+    showResult('You lose!', '😔', 'The computer connected four.', 'loss');
+  } else {
+    showResult("It's a draw!", '🤝', 'The board is full.', 'draw');
+  }
+}
+
+function showResult(
+  title: string,
+  icon: string,
+  message: string,
+  outcome: 'win' | 'loss' | 'draw',
+): void {
+  statusElement.textContent = title;
+  resultTitle.textContent = title;
+  resultIcon.textContent = icon;
+  resultMessage.textContent = message;
+  resultBanner.className = `result-banner ${outcome}`;
+  resultBanner.hidden = false;
+}
+
+function startGame(starter: Board.Player, selectedDepth: number): void {
+  game = new Game(starter, selectedDepth);
+  resultBanner.hidden = true;
+  resultBanner.className = 'result-banner';
+
+  render(game.board);
+  if (game.outcome !== null) showOutcome(game.outcome);
+  else statusElement.textContent = 'Your turn';
+}
+
+function askWhoStarts(): void {
+  searchDepthInput.value = String(Minimax.DEFAULT_SEARCH_DEPTH);
+  starterDialog.showModal();
+}
+
+boardElement.addEventListener('click', (event: MouseEvent) => {
+  if (!game || game.isOver || !(event.target instanceof Element)) return;
+
+  const cell = event.target.closest<HTMLButtonElement>('.cell');
+  if (!cell) return;
+
+  const column = Number(cell.dataset.column);
+  statusElement.textContent = 'Computer is thinking…';
+  const turn = game.playHumanMove(column);
+  if (turn.kind === 'invalid-move') {
+    statusElement.textContent = 'That column is full.';
+    return;
+  }
+  if (turn.kind === 'game-over') return;
+
+  render(game.board);
+  if (turn.outcome !== null) showOutcome(turn.outcome);
+  else statusElement.textContent = 'Your turn';
+});
+
+starterDialog.addEventListener('cancel', (event: Event) => {
+  event.preventDefault();
+});
+
+starterDialog.addEventListener('close', () => {
+  const selectedDepth = searchDepthInput.valueAsNumber;
+  if (starterDialog.returnValue === 'human') startGame(Board.Player.HUMAN, selectedDepth);
+  if (starterDialog.returnValue === 'computer') startGame(Board.Player.COMPUTER, selectedDepth);
+});
+
+newGameButton.addEventListener('click', askWhoStarts);
+
+render(new Board());
+askWhoStarts();

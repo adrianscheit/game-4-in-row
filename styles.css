@@ -1,0 +1,125 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172033;
+  background: #eef4ff;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+}
+
+.game {
+  text-align: center;
+}
+
+.board {
+  width: min(84vw, 560px);
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: clamp(4px, 1vw, 10px);
+  padding: clamp(8px, 2vw, 16px);
+  border-radius: 18px;
+  background: #2864d7;
+  box-shadow: 0 12px 30px rgb(24 51 112 / 20%);
+}
+
+.cell {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: inset 0 4px 8px rgb(21 43 85 / 16%);
+}
+
+.cell.human { background: #f7c948; }
+.cell.computer { background: #ef5b5b; }
+
+button:not(.cell) {
+  margin-top: 18px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #172033;
+  cursor: pointer;
+}
+
+dialog {
+  width: min(320px, calc(100vw - 48px));
+  border: 1px solid #c8d2e3;
+  border-radius: 8px;
+  color: #172033;
+  box-shadow: 0 16px 48px rgb(21 43 85 / 24%);
+}
+
+dialog::backdrop {
+  background: rgb(18 31 53 / 48%);
+}
+
+dialog h2 {
+  margin: 8px 0 16px;
+}
+
+.result-banner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-left: 5px solid #2864d7;
+  background: #fff;
+  text-align: left;
+}
+
+.result-banner[hidden] {
+  display: none;
+}
+
+.result-icon {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.result-banner h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.result-banner p {
+  margin: 0;
+}
+
+.result-banner.win { border-color: #27804a; }
+.result-banner.loss { border-color: #d34b4b; }
+.result-banner.draw { border-color: #b77814; }
+
+.depth-setting {
+  display: grid;
+  grid-template-columns: 1fr 5rem;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+#search-depth {
+  box-sizing: border-box;
+  width: 5rem;
+  padding: 6px;
+  font: inherit;
+}
+
+.starter-options {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.starter-options button {
+  margin-top: 0;
+}

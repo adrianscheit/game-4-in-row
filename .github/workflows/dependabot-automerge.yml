@@ -1,0 +1,35 @@
+name: Dependabot auto-merge
+
+on:
+  workflow_run:
+    workflows: [Test and deploy to GitHub Pages]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  enable-auto-merge:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Enable auto-merge for the tested Dependabot commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          pull_requests="$(gh api "repos/$REPOSITORY/commits/$RUN_SHA/pulls")"
+          pr_number="$(jq --arg run_sha "$RUN_SHA" --arg default_branch "$DEFAULT_BRANCH" -r '.[] | select(.user.login == "dependabot[bot]" and .head.sha == $run_sha and .base.ref == $default_branch) | .number' <<< "$pull_requests" | head -n 1)"
+
+          if [[ -z "$pr_number" ]]; then
+            echo "No default-branch Dependabot PR matches the successful CI commit."
+            exit 0
+          fi
+
+          gh pr merge "$pr_number" --repo "$REPOSITORY" --auto --squash --match-head-commit "$RUN_SHA"
