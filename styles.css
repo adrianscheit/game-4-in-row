@@ -123,3 +123,11 @@ dialog h2 {
 .starter-options button {
   margin-top: 0;
 }
+
+.privacy-notice {
+  max-width: 560px;
+  margin: 18px auto 0;
+  color: #526078;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
