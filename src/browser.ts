@@ -43,17 +43,20 @@ searchDepthInput.required = true;
 let game: Game | null = null;
 let isComputerThinking = false;
 
-function render(board: Board): void {
+function render(board: Board, lastMove: Game.LastMove | null = null): void {
   boardElement.replaceChildren();
 
   for (let rowIndex = 0; rowIndex < Board.ROWS; rowIndex += 1) {
     for (let columnIndex = 0; columnIndex < Board.COLUMNS; columnIndex += 1) {
       const player = board.getCell(rowIndex, columnIndex);
+      const isLastMove = lastMove?.row === rowIndex && lastMove?.column === columnIndex;
       const cell = document.createElement('button');
-      cell.className = `cell ${player === Board.Player.HUMAN ? 'human' : player === Board.Player.COMPUTER ? 'computer' : ''}`;
+      cell.className = `cell ${player === Board.Player.HUMAN ? 'human' : player === Board.Player.COMPUTER ? 'computer' : ''}${isLastMove ? ' last-move' : ''}`;
       cell.type = 'button';
       cell.dataset.column = String(columnIndex);
-      cell.setAttribute('aria-label', `Column ${columnIndex + 1}, row ${rowIndex + 1}`);
+      cell.textContent = player === Board.Player.HUMAN ? 'X' : player === Board.Player.COMPUTER ? 'O' : '';
+      const occupant = player === Board.Player.HUMAN ? 'X, human' : player === Board.Player.COMPUTER ? 'O, computer' : 'empty';
+      cell.setAttribute('aria-label', `Column ${columnIndex + 1}, row ${rowIndex + 1}: ${occupant}${isLastMove ? ', last move' : ''}`);
       boardElement.append(cell);
     }
   }
@@ -90,9 +93,13 @@ function startGame(starter: Board.Player, selectedDepth: number): void {
   resultBanner.hidden = true;
   resultBanner.className = 'result-banner';
 
-  render(game.board);
+  render(game.board, game.lastMove);
   if (game.outcome !== null) showOutcome(game.outcome);
-  else statusElement.textContent = 'Your turn';
+  else if (game.currentPlayer === Board.Player.HUMAN) {
+    statusElement.textContent = `Your turn · Computer search depth: ${game.searchDepth}`;
+  } else {
+    statusElement.textContent = `Computer is thinking… · Computer search depth: ${game.searchDepth}`;
+  }
 }
 
 function askWhoStarts(): void {
@@ -109,18 +116,20 @@ boardElement.addEventListener('click', (event: MouseEvent) => {
   const column = Number(cell.dataset.column);
   const turn = game.playHumanMoveOnly(column);
   if (turn.kind === 'invalid-move') {
-    statusElement.textContent = 'That column is full.';
+    statusElement.textContent = game
+      ? `That column is full. · Computer search depth: ${game.searchDepth}`
+      : 'That column is full.';
     return;
   }
   if (turn.kind === 'game-over') return;
 
-  render(game.board);
+  render(game.board, game.lastMove);
   if (turn.outcome !== null) {
     showOutcome(turn.outcome);
     return;
   }
 
-  statusElement.textContent = 'Computer is thinking…';
+  statusElement.textContent = `Computer is thinking… · Computer search depth: ${game.searchDepth}`;
   isComputerThinking = true;
   boardElement.setAttribute('aria-busy', 'true');
 
@@ -131,10 +140,10 @@ boardElement.addEventListener('click', (event: MouseEvent) => {
       game.playComputerMove();
       isComputerThinking = false;
       boardElement.removeAttribute('aria-busy');
-      render(game.board);
+      render(game.board, game.lastMove);
 
       if (game.outcome !== null) showOutcome(game.outcome);
-      else statusElement.textContent = 'Your turn';
+      else statusElement.textContent = `Your turn · Computer search depth: ${game.searchDepth}`;
     }, 0);
   });
 });

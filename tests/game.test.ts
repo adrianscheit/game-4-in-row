@@ -63,4 +63,23 @@ describe('Game', () => {
     expect(result).toEqual({ kind: 'invalid-move' });
     expect(game.board.getValidMoves()).toHaveLength(Board.COLUMNS);
   });
+
+  test('tracks whose turn it is and the last move', () => {
+    const game = new Game(Board.Player.HUMAN, 1);
+
+    expect(game.currentPlayer).toBe(Board.Player.HUMAN);
+    expect(game.turn).toBe(Board.Player.HUMAN);
+    expect(game.lastMove).toBeNull();
+
+    game.playHumanMoveOnly(0);
+    expect(game.currentPlayer).toBe(Board.Player.COMPUTER);
+    expect(game.lastMove).toEqual({
+      row: Board.ROWS - 1,
+      column: 0,
+      player: Board.Player.HUMAN,
+    });
+
+    game.playComputerMove();
+    expect(game.currentPlayer).toBe(Board.Player.HUMAN);
+  });
 });

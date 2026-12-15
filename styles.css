@@ -46,6 +46,13 @@ body {
   border-radius: 50%;
   background: #fff;
   cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: #172033;
+  font-size: clamp(1.25rem, 5vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 55%);
   box-shadow: inset 0 4px 8px rgb(21 43 85 / 16%);
   transition: background-color 120ms ease, transform 120ms ease;
 }
@@ -62,6 +69,14 @@ body {
 
 .cell.human { background: #f7c948; }
 .cell.computer { background: #ef5b5b; }
+
+.cell.last-move {
+  outline: 4px solid #172033;
+  outline-offset: -7px;
+  box-shadow:
+    inset 0 4px 8px rgb(21 43 85 / 16%),
+    0 0 0 3px #fff;
+}
 
 button:not(.cell) {
   box-sizing: border-box;
