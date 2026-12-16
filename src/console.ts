@@ -58,7 +58,8 @@ async function main(): Promise<void> {
       console.log(`Enter a whole number from ${Minimax.MIN_SEARCH_DEPTH} to ${Minimax.MAX_SEARCH_DEPTH}, or press Enter.`);
     }
 
-    const game = new Game(starter, searchDepth);
+    const game = new Game();
+    game.start(starter, searchDepth);
 
     if (game.outcome !== null) {
       printBoard(game.board);

@@ -1,4 +1,6 @@
 :root {
+  --board-gap: clamp(4px, 1.25vw, 10px);
+  --board-padding: clamp(8px, 2vw, 16px);
   font-family: system-ui, sans-serif;
   color: #172033;
   background: #eef4ff;
@@ -26,15 +28,11 @@ body {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: clamp(4px, 1.25vw, 10px);
-  padding: clamp(8px, 2vw, 16px);
+  gap: var(--board-gap);
+  padding: var(--board-padding);
   border-radius: 18px;
   background: #2864d7;
   box-shadow: 0 12px 30px rgb(24 51 112 / 20%);
-}
-
-.board[aria-busy="true"] .cell {
-  cursor: wait;
 }
 
 .cell {
@@ -45,7 +43,6 @@ body {
   border: 0;
   border-radius: 50%;
   background: #fff;
-  cursor: pointer;
   display: grid;
   place-items: center;
   color: #172033;
@@ -54,17 +51,6 @@ body {
   line-height: 1;
   text-shadow: 0 1px 0 rgb(255 255 255 / 55%);
   box-shadow: inset 0 4px 8px rgb(21 43 85 / 16%);
-  transition: background-color 120ms ease, transform 120ms ease;
-}
-
-.cell:hover:not(.human):not(.computer) {
-  background: #dfeaff;
-  transform: translateY(-2px);
-}
-
-.cell:focus-visible {
-  outline: 3px solid #172033;
-  outline-offset: 2px;
 }
 
 .cell.human { background: #f7c948; }
@@ -203,4 +189,30 @@ dialog h2 {
   color: #526078;
   font-size: 0.875rem;
   line-height: 1.4;
+}
+
+.column-controls {
+  box-sizing: border-box;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--board-gap);
+  padding-inline: var(--board-padding);
+  margin-bottom: 8px;
+}
+
+.column-button {
+  min-width: 0;
+  min-height: 38px;
+  margin: 0 !important;
+  padding: 6px 0 !important;
+  border: 2px solid #172033 !important;
+  background: #fff !important;
+  color: #172033 !important;
+}
+
+.column-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+  background: #d8e0ee !important;
 }
