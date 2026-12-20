@@ -8,7 +8,7 @@ function printBoard(board: Board): void {
   console.log('  1 2 3 4 5 6 7');
   for (let row = 0; row < Board.ROWS; row += 1) {
     const cells = Array.from({ length: Board.COLUMNS }, (_, column) => board.getCell(row, column));
-    console.log('  ' + cells.map((cell) => cell === Board.Player.HUMAN ? 'X' : cell === Board.Player.COMPUTER ? 'O' : '.').join(' '));
+    console.log('  ' + cells.map((cell) => cell === Board.Player.HUMAN ? 'X' : cell === Board.Player.COMPUTER ? 'O' : '-').join(' '));
   }
 }
 
